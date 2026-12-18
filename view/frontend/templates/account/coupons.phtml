@@ -1,0 +1,85 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+
+/**
+ * Hyvä version of the "My Coupons" customer account page: same data as the base template, styled like
+ * Hyvä's account tables.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Mage2Expert\CouponGenerator\ViewModel\MyCoupons $viewModel
+ */
+$viewModel = $block->getData('view_model');
+$coupons = $viewModel->getCoupons();
+?>
+<?php if (!$coupons): ?>
+    <div class="message info empty">
+        <span><?= $escaper->escapeHtml(__('You have no coupons yet.')) ?></span>
+    </div>
+<?php else: ?>
+    <div class="m2e-coupongen-coupons overflow-x-auto card mb-4">
+        <table class="w-full lg:table-auto" id="m2e-coupongen-coupons-table">
+            <caption class="sr-only"><?= $escaper->escapeHtml(__('My Coupons')) ?></caption>
+            <thead class="text-sm">
+            <tr>
+                <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Coupon Code')) ?></th>
+                <th scope="col" class="p-2 text-start hidden md:table-cell">
+                    <?= $escaper->escapeHtml(__('Discount')) ?>
+                </th>
+                <th scope="col" class="p-2 text-start hidden md:table-cell">
+                    <?= $escaper->escapeHtml(__('Valid Until')) ?>
+                </th>
+                <th scope="col" class="p-2 text-start hidden md:table-cell">
+                    <?= $escaper->escapeHtml(__('Uses Left')) ?>
+                </th>
+                <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Status')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($coupons as $coupon): ?>
+                <?php
+                $expires = $coupon['expires'] !== '' ? $coupon['expires'] : __('No expiry');
+                $usesLeft = $coupon['uses_left'] === null ? __('Unlimited') : (string)$coupon['uses_left'];
+                $isActive = $coupon['status'] === \Mage2Expert\CouponGenerator\Api\Data\CouponInterface::STATUS_ACTIVE;
+                ?>
+                <tr class="align-top even:bg-gray-100">
+                    <td class="p-2">
+                        <span class="font-mono font-semibold tracking-wide">
+                            <?= $escaper->escapeHtml($coupon['code']) ?>
+                        </span>
+                        <?php if ($coupon['rule'] !== ''): ?>
+                            <span class="block text-sm text-gray-600">
+                                <?= $escaper->escapeHtml($coupon['rule']) ?>
+                            </span>
+                        <?php endif; ?>
+                        <span class="block text-sm text-gray-600 md:hidden">
+                            <?= $escaper->escapeHtml(__('Discount')) ?>:
+                            <?= $escaper->escapeHtml($coupon['discount']) ?>
+                            <br>
+                            <?= $escaper->escapeHtml(__('Valid Until')) ?>: <?= $escaper->escapeHtml($expires) ?>
+                            <br>
+                            <?= $escaper->escapeHtml(__('Uses Left')) ?>: <?= $escaper->escapeHtml($usesLeft) ?>
+                        </span>
+                    </td>
+                    <td class="p-2 hidden md:table-cell"><?= $escaper->escapeHtml($coupon['discount']) ?></td>
+                    <td class="p-2 hidden md:table-cell"><?= $escaper->escapeHtml($expires) ?></td>
+                    <td class="p-2 hidden md:table-cell"><?= $escaper->escapeHtml($usesLeft) ?></td>
+                    <td class="p-2">
+                        <span class="inline-block whitespace-nowrap rounded px-2 text-sm font-semibold
+                            <?= $isActive ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700' ?>">
+                            <?= $escaper->escapeHtml($coupon['status_label']) ?>
+                        </span>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <p class="m2e-coupongen-note text-sm text-gray-600">
+        <?= $escaper->escapeHtml(
+            __('Enter a coupon code in the "Apply Discount Code" field of your cart or checkout.')
+        ) ?>
+    </p>
+<?php endif; ?>
